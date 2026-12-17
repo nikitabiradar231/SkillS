@@ -29,3 +29,6 @@ Thumbs.db
 
 # Uploads (user-generated content)
 server/uploads/
+
+# Vercel
+.vercel
