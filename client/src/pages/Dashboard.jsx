@@ -227,7 +227,7 @@ const Dashboard = () => {
     const q = search.toLowerCase();
     const matchesSearch = !q ||
       u.name?.toLowerCase().includes(q) ||
-      u.skills?.some(s => s.toLowerCase().includes(q)) ||
+      u.skills?.some(s => (typeof s === 'string' ? s : s?.name || '').toLowerCase().includes(q)) ||
       u.skillsToLearn?.some(s => s.toLowerCase().includes(q));
     const matchesFilter =
       filter === 'all' ||

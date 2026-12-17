@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useContext, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import api, { SOCKET_URL } from '../utils/api';
+import api, { createSocketConnection } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
-import { io } from 'socket.io-client';
 import { 
   Video, VideoOff, Mic, MicOff, PhoneOff, 
   Monitor, MoreVertical, MessageSquare, Users, 
@@ -25,7 +24,7 @@ const VideoCall = () => {
   const [remoteStream, setRemoteStream] = useState(null);
 
   useEffect(() => {
-    socket.current = io(SOCKET_URL);
+    socket.current = createSocketConnection();
 
     const getMedia = async () => {
       try {

@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useContext, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import api, { SOCKET_URL } from '../utils/api';
+import api, { createSocketConnection } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
 import { Send, MessageSquare, User, Search, Circle, Trash2, MoreVertical } from 'lucide-react';
-import { io } from 'socket.io-client';
 
 const Chat = () => {
   const { user } = useContext(AuthContext);
@@ -18,7 +17,7 @@ const Chat = () => {
   const socket = useRef();
 
   useEffect(() => {
-    socket.current = io(SOCKET_URL); // Socket URL
+    socket.current = createSocketConnection();
 
     socket.current.on('receive_message', (data) => {
       // If we are currently chatting with this user, add the message

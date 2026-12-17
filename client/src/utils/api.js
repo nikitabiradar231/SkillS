@@ -1,18 +1,39 @@
 import axios from 'axios';
+import { io } from 'socket.io-client';
+import { handleLocalRequest } from './localBackend';
 
-const rawBackendUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
-const baseURL = rawBackendUrl.endsWith('/api') ? rawBackendUrl : `${rawBackendUrl}/api`;
+const configuredApiUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+const configuredSocketUrl = (import.meta.env.VITE_SOCKET_URL || '').trim().replace(/\/+$/, '');
+
+export const HAS_REMOTE_BACKEND = Boolean(configuredApiUrl);
+
+const baseURL = configuredApiUrl
+  ? (configuredApiUrl.endsWith('/api') ? configuredApiUrl : `${configuredApiUrl}/api`)
+  : '/api';
 
 export const SOCKET_URL = (
-  import.meta.env.VITE_SOCKET_URL ||
-  rawBackendUrl.replace(/\/api$/, '')
+  configuredSocketUrl ||
+  configuredApiUrl.replace(/\/api$/, '')
 ).replace(/\/+$/, '');
+
+export function createSocketConnection() {
+  if (SOCKET_URL) {
+    return io(SOCKET_URL);
+  }
+  return {
+    on() {},
+    off() {},
+    emit() {},
+    disconnect() {},
+  };
+}
 
 const api = axios.create({
   baseURL,
   headers: {
     'Content-Type': 'application/json'
-  }
+  },
+  ...(HAS_REMOTE_BACKEND ? {} : { adapter: handleLocalRequest })
 });
 
 api.interceptors.request.use(
