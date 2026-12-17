@@ -1,56 +1,5 @@
 const DB_STORAGE_KEY = 'skillswap_local_db_v1';
 
-const SEED_USERS = [
-  {
-    _id: 'demo_mentor_1',
-    id: 'demo_mentor_1',
-    name: 'Aarav Sharma',
-    email: 'aarav@skillswap.demo',
-    password: 'demo',
-    bio: 'Full-stack React & Node.js engineer helping learners build real-world web apps.',
-    skills: [
-      { name: 'React JS', price: 500 },
-      { name: 'Node.js', price: 600 },
-    ],
-    skillsToLearn: ['Midnight Compact', 'UI/UX Design'],
-    profilePic: '',
-    walletAddress: '',
-    upiId: 'aarav@upi',
-  },
-  {
-    _id: 'demo_mentor_2',
-    id: 'demo_mentor_2',
-    name: 'Priya Nair',
-    email: 'priya@skillswap.demo',
-    password: 'demo',
-    bio: 'Privacy-first dApp developer exploring Midnight Network & zero-knowledge apps.',
-    skills: [
-      { name: 'TypeScript', price: 450 },
-      { name: 'Zero-Knowledge Proofs', price: 800 },
-    ],
-    skillsToLearn: ['Python', 'System Design'],
-    profilePic: '',
-    walletAddress: '',
-    upiId: 'priya@upi',
-  },
-  {
-    _id: 'demo_mentor_3',
-    id: 'demo_mentor_3',
-    name: 'Rohan Kulkarni',
-    email: 'rohan@skillswap.demo',
-    password: 'demo',
-    bio: 'Product designer & Tailwind specialist focused on clean interfaces.',
-    skills: [
-      { name: 'UI/UX Design', price: 400 },
-      { name: 'Tailwind CSS', price: 350 },
-    ],
-    skillsToLearn: ['React JS', 'WebRTC'],
-    profilePic: '',
-    walletAddress: '',
-    upiId: 'rohan@upi',
-  },
-];
-
 function createError(status, msg, config) {
   const err = new Error(msg);
   err.response = { status, data: { msg } };
@@ -66,14 +15,23 @@ function loadDb() {
   try {
     const raw = localStorage.getItem(DB_STORAGE_KEY);
     if (raw) {
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      const users = Array.isArray(parsed.users)
+        ? parsed.users.filter((u) => !String(u._id || '').startsWith('demo_mentor_'))
+        : [];
+      if (Array.isArray(parsed.users) && users.length !== parsed.users.length) {
+        const cleaned = { ...parsed, users };
+        saveDb(cleaned);
+        return cleaned;
+      }
+      return parsed;
     }
   } catch {
-    // Fall back to fresh seed
+    // Fall back to fresh empty store
   }
 
   const initialDb = {
-    users: SEED_USERS,
+    users: [],
     requests: [],
     sessions: [],
     messages: [],
