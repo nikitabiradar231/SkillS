@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import api from '../utils/api';
+import WalletConnect from '../components/WalletConnect';
 import { Camera, Square, LogOut, Trash2 } from 'lucide-react';
 
 const Profile = () => {
@@ -369,6 +370,13 @@ const Profile = () => {
           </div>
 
         </form>
+
+        <div className="mt-6">
+          <WalletConnect
+            userWallet={user.walletAddress}
+            onConnect={(walletAddress) => setUser((prev) => (prev ? { ...prev, walletAddress } : prev))}
+          />
+        </div>
       </div>
     </div>
   );

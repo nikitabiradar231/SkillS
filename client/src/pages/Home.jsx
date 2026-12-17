@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Zap } from 'lucide-react';
+import WalletConnect from '../components/WalletConnect';
 
 const Home = () => {
   return (
@@ -26,6 +27,9 @@ const Home = () => {
             <Link to="/login" className="btn-secondary px-10 py-4 text-lg w-full sm:w-auto border-slate-700 bg-slate-800/30 hover:bg-slate-800 shadow-xl active:scale-95 transition-all">
               Login to Account
             </Link>
+          </div>
+          <div className="max-w-2xl mx-auto mt-10 text-left">
+            <WalletConnect />
           </div>
         </div>
       </section>

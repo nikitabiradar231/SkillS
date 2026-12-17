@@ -1,61 +1,164 @@
 import React, { useState, useEffect } from 'react';
-import { ethers } from 'ethers';
 import api from '../utils/api';
-import { Wallet } from 'lucide-react';
+import { Wallet, ShieldCheck, RefreshCw, LogOut } from 'lucide-react';
+import {
+  MIDNIGHT_NETWORK_ID,
+  connect1AMWallet,
+  find1AMWallet,
+  getStored1AMConnection,
+  clearStored1AMConnection,
+} from '../utils/midnightWallet';
 
 const WalletConnect = ({ userWallet, onConnect }) => {
-  const [address, setAddress] = useState(userWallet || '');
+  const stored = getStored1AMConnection();
+  const [address, setAddress] = useState(userWallet || stored?.address || '');
+  const [walletInfo, setWalletInfo] = useState(stored);
+  const [has1AM, setHas1AM] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setAddress(userWallet);
+    if (userWallet) {
+      setAddress(userWallet);
+    }
   }, [userWallet]);
 
-  const connectWallet = async () => {
-    if (!window.ethereum) {
-      setError('MetaMask is not installed. Please install it to connect your wallet.');
-      return;
-    }
+  useEffect(() => {
+    const detect = () => setHas1AM(Boolean(find1AMWallet()));
+    detect();
+    const timer = setTimeout(detect, 500);
+    return () => clearTimeout(timer);
+  }, []);
 
+  const connectWallet = async () => {
+    setError('');
+    setNotice('');
     setLoading(true);
     try {
-      // Request account access if needed
-      const provider = new ethers.BrowserProvider(window.ethereum);
-      const accounts = await provider.send("eth_requestAccounts", []);
-      
-      const newAddress = accounts[0];
-      setAddress(newAddress);
-      
-      // Save to backend
-      await api.put('/profile/wallet', { walletAddress: newAddress });
-      if (onConnect) onConnect(newAddress);
-      
+      const connection = await connect1AMWallet(MIDNIGHT_NETWORK_ID);
+      setAddress(connection.address);
+      setWalletInfo(connection);
+
+      if (localStorage.getItem('token')) {
+        try {
+          await api.put('/profile/wallet', { walletAddress: connection.address });
+        } catch {
+          setNotice('1AM Wallet connected locally on Midnight Preview (backend sync skipped).');
+        }
+      }
+
+      if (onConnect) onConnect(connection.address, connection);
     } catch (err) {
       console.error(err);
-      setError('Failed to connect wallet');
+      setError(err?.message || 'Failed to connect 1AM wallet on Midnight Preview.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
+  };
+
+  const disconnectWallet = async () => {
+    clearStored1AMConnection();
+    setAddress('');
+    setWalletInfo(null);
+    setError('');
+    setNotice('');
+    if (localStorage.getItem('token')) {
+      try {
+        await api.put('/profile/wallet', { walletAddress: '' });
+      } catch {
+        // Ignore backend sync errors on disconnect
+      }
+    }
+    if (onConnect) onConnect('');
   };
 
   return (
-    <div className="card mt-6">
-      <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
-        <Wallet className="text-primary-500" /> Web3 Wallet
-      </h3>
-      {error && <div className="text-red-400 text-sm mb-4">{error}</div>}
+    <div className="bg-[#1e293b] border border-slate-700 rounded-xl p-6 shadow-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h3 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
+          <Wallet className="w-5 h-5 text-primary-400" />
+          1AM Wallet (Midnight)
+        </h3>
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <ShieldCheck className="w-3.5 h-3.5" />
+          Network: Preview
+        </span>
+      </div>
+
+      {error && (
+        <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm rounded-lg px-4 py-2.5 mb-4">
+          {error}{' '}
+          {!has1AM && (
+            <a
+              href="https://1am.xyz"
+              target="_blank"
+              rel="noreferrer"
+              className="underline text-primary-400 hover:text-primary-300 ml-1"
+            >
+              Get 1AM Wallet
+            </a>
+          )}
+        </div>
+      )}
+
+      {notice && (
+        <div className="bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs rounded-lg px-4 py-2 mb-4">
+          {notice}
+        </div>
+      )}
+
       {address ? (
-        <div className="flex items-center justify-between bg-slate-800 p-4 rounded-lg border border-slate-700">
+        <div className="space-y-3 bg-[#0f172a] p-4 rounded-xl border border-slate-700/60">
           <div>
-            <p className="text-sm text-gray-400">Connected Address</p>
-            <p className="font-mono text-primary-300 break-all">{address}</p>
+            <p className="text-xs uppercase tracking-wider text-slate-500 mb-1">
+              {walletInfo?.unshieldedAddress ? 'Unshielded Preview Address' : 'Connected Midnight Address'}
+            </p>
+            <p className="font-mono text-sm text-primary-300 break-all">{address}</p>
           </div>
-          <button onClick={connectWallet} className="btn-secondary text-sm">Change</button>
+
+          {walletInfo?.shieldedAddress && walletInfo.shieldedAddress !== address && (
+            <div>
+              <p className="text-xs uppercase tracking-wider text-slate-500 mb-1">Shielded Preview Address</p>
+              <p className="font-mono text-xs text-slate-300 break-all">{walletInfo.shieldedAddress}</p>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2 pt-2">
+            <button
+              type="button"
+              onClick={connectWallet}
+              disabled={loading}
+              className="btn-secondary text-xs flex items-center gap-1.5"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              {loading ? 'Connecting...' : 'Reconnect 1AM'}
+            </button>
+            <button
+              type="button"
+              onClick={disconnectWallet}
+              className="text-xs px-3 py-1.5 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors flex items-center gap-1.5"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Disconnect
+            </button>
+          </div>
         </div>
       ) : (
-        <button onClick={connectWallet} disabled={loading} className="btn-primary flex items-center justify-center gap-2 w-full sm:w-auto">
-          {loading ? 'Connecting...' : 'Connect MetaMask'}
-        </button>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-sm text-slate-400">
+            Connect your 1AM browser wallet on the Midnight <strong className="text-slate-200">Preview</strong> network.
+          </p>
+          <button
+            type="button"
+            onClick={connectWallet}
+            disabled={loading}
+            className="btn-primary flex items-center justify-center gap-2 shrink-0"
+          >
+            <Wallet className="w-4 h-4" />
+            {loading ? 'Connecting 1AM...' : 'Connect 1AM Wallet'}
+          </button>
+        </div>
       )}
     </div>
   );

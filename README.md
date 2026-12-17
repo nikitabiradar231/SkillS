@@ -23,7 +23,7 @@ A full-stack peer-to-peer skill exchange and learning platform where users disco
 - **Session Scheduling:** Create, view, update, and cancel learning sessions.
 - **Real-Time Chat:** Instant messaging powered by Socket.IO with conversation history and message/conversation deletion.
 - **WebRTC Video Calls:** Peer-to-peer audio/video sessions signaled over Socket.IO.
-- **Payments & Web3 Wallet:** Stripe PaymentIntent endpoint (`/api/payment/create-payment-intent`) and MetaMask wallet connection via `ethers`.
+- **Payments & 1AM Midnight Wallet:** Stripe PaymentIntent endpoint (`/api/payment/create-payment-intent`) and **1AM Wallet** connection on the **Midnight Preview** network via `window.midnight` (`connect('preview')`).
 - **Reviews & Ratings:** Leave and view ratings/reviews on user profiles.
 
 ---
@@ -47,7 +47,7 @@ SkillS/
 │   │   ├── context/         # AuthContext
 │   │   ├── pages/           # Home, Login, Register, Dashboard, Profile,
 │   │   │                    # UserDetail, Notifications, Sessions, Chat, VideoCall
-│   │   └── utils/           # api.js (Axios + SOCKET_URL config)
+│   │   └── utils/           # api.js (Axios + SOCKET_URL), midnightWallet.js (1AM Preview)
 │   └── vercel.json          # SPA rewrite rules when Root Directory = client
 ├── server/                  # Express + Socket.IO backend
 │   ├── middleware/          # JWT auth middleware
