@@ -40,10 +40,14 @@ app.use('/api/messages', messageRoutes);
 app.use('/api/sessions', sessionRoutes);
 
 // Database Connection
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => console.log('MongoDB successfully connected'))
-  .catch((err) => console.log('MongoDB connection error:', err));
+if (!process.env.MONGO_URI) {
+  console.error('MongoDB connection error: MONGO_URI is not set');
+} else {
+  mongoose
+    .connect(process.env.MONGO_URI)
+    .then(() => console.log('MongoDB successfully connected'))
+    .catch((err) => console.log('MongoDB connection error:', err));
+}
 
 // Socket.io connection logic
 io.on('connection', (socket) => {

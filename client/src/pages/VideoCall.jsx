@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import api from '../utils/api';
+import api, { SOCKET_URL } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
 import { io } from 'socket.io-client';
 import { 
@@ -25,7 +25,7 @@ const VideoCall = () => {
   const [remoteStream, setRemoteStream] = useState(null);
 
   useEffect(() => {
-    socket.current = io('http://localhost:5000');
+    socket.current = io(SOCKET_URL);
 
     const getMedia = async () => {
       try {
