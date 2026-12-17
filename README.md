@@ -11,7 +11,7 @@ A full-stack peer-to-peer skill exchange and learning platform where users disco
 - **GitHub Repository:** [https://github.com/nikitabiradar231/SkillS](https://github.com/nikitabiradar231/SkillS)
 - **Deploy Frontend on Vercel:** [https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fnikitabiradar231%2FSkillS](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fnikitabiradar231%2FSkillS)
 - **Vercel Import Dashboard:** [https://vercel.com/new](https://vercel.com/new)
-- **Live Vercel App URL:** [https://client-czwqe3grw-nikitabiradar300-1089s-projects.vercel.app/](https://client-czwqe3grw-nikitabiradar300-1089s-projects.vercel.app/)
+- **Live Vercel App URL:** [https://skillswps.vercel.app/](https://skillswps.vercel.app/)
 - **Backend Host (API + Socket.IO):** _Deploy `server/` to a persistent Node host such as [Render](https://render.com/) or [Railway](https://railway.app/)_
 
 ---
